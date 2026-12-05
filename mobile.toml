@@ -1,0 +1,8 @@
+[app]
+name = "memoengine"
+stylized-name = "Memo Engine"
+identifier = "com.memo"
+template-pack = "wgpu"
+
+[apple]
+development-team = "RX8XUFATJQ"
