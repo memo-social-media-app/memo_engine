@@ -2,6 +2,7 @@ mod camera;
 mod engine;
 mod geometry;
 mod gesture;
+mod gesture_gpu;
 mod input;
 mod renderer;
 mod simulation;
