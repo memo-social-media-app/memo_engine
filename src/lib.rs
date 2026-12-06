@@ -1,5 +1,6 @@
 mod camera;
 mod engine;
+mod feed;
 mod geometry;
 mod gesture;
 mod gesture_gpu;

@@ -1,5 +1,6 @@
 use crate::{
     camera::{Camera, Projection},
+    feed::FeedScene,
     geometry::reference_grid,
     input::{Input, TouchPhase},
     renderer::Renderer,
@@ -21,6 +22,7 @@ pub async fn run(event_loop: EventLoop<()>) {
     let size = window.inner_size();
     let mut camera = Camera::new(size.width.max(1), size.height.max(1));
     let grid = reference_grid();
+    let feed = FeedScene::new();
     let mut world = World::new();
     renderer.set_indices(&world.indices);
     let worker = Worker::new(world.grid);
@@ -67,7 +69,7 @@ pub async fn run(event_loop: EventLoop<()>) {
                 let now=Instant::now();let dt=now.duration_since(previous).as_secs_f32().min(0.1);previous=now;
                 camera.update(dt);if let Some(stats)=worker.snapshot(&mut world.height){sim_stats=stats;}
                 let began=Instant::now();world.update_mesh(&camera);
-                match renderer.render(&camera,&grid,&world.vertices){Ok(())=>{},Err(wgpu::SwapChainError::OutOfMemory)=>{eprintln!("Graphics device out of memory");*control=ControlFlow::Exit;},Err(wgpu::SwapChainError::Timeout)=>{},Err(_)=>renderer.resize((camera.viewport[0]*visual_scale) as u32,(camera.viewport[1]*visual_scale) as u32)}
+                match renderer.render(&camera,&grid,&feed.vertices,&world.vertices){Ok(())=>{},Err(wgpu::SwapChainError::OutOfMemory)=>{eprintln!("Graphics device out of memory");*control=ControlFlow::Exit;},Err(wgpu::SwapChainError::Timeout)=>{},Err(_)=>renderer.resize((camera.viewport[0]*visual_scale) as u32,(camera.viewport[1]*visual_scale) as u32)}
                 render_ms+=began.elapsed().as_secs_f64()*1000.0;frames+=1;
                 let elapsed=report.elapsed().as_secs_f64();if elapsed>=2.0 {
                     let fps=frames as f64/elapsed;let cost=render_ms/frames as f64;

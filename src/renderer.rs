@@ -188,11 +188,12 @@ impl Renderer {
         &mut self,
         camera: &Camera,
         grid: &[Vertex],
+        feed: &[Vertex],
         water: &[Vertex],
     ) -> Result<(), wgpu::SwapChainError> {
         let frame = self.swap.get_current_frame()?.output;
         self.bytes.clear();
-        for v in grid.iter().chain(water.iter()) {
+        for v in grid.iter().chain(feed.iter()).chain(water.iter()) {
             for f in camera.clip(v.position).iter().chain(v.color.iter()) {
                 self.bytes.extend_from_slice(&f.to_ne_bytes());
             }
@@ -227,11 +228,11 @@ impl Renderer {
             });
             pass.set_pipeline(&self.lines);
             pass.set_vertex_buffer(0, self.vertices.slice(..));
-            pass.draw(0..grid.len() as u32, 0..1);
+            pass.draw(0..(grid.len() + feed.len()) as u32, 0..1);
             if !water.is_empty() {
                 pass.set_pipeline(&self.water);
                 pass.set_index_buffer(self.indices.slice(..));
-                pass.draw_indexed(0..self.index_count, grid.len() as i32, 0..1);
+                pass.draw_indexed(0..self.index_count, (grid.len() + feed.len()) as i32, 0..1);
             }
         }
         self.queue.submit(Some(encoder.finish()));
